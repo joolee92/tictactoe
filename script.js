@@ -12,7 +12,7 @@ function createBoard() {
   ];
 
   const mark = (name, index) => {
-    if (index > 8) return false;
+    if (index > 9) return false;
     if (board[index] === "") {
       board[index] = name;
       return true;
@@ -22,8 +22,8 @@ function createBoard() {
 
   const updateBoard = () => {
     const buttons = document.querySelectorAll("button");
-    for (let i = 0; i < 9; i++) {
-        buttons[i].innerText = board[i];
+    for (let i = 1; i < buttons.length; i++) {
+        buttons[i].innerText = board[i-1];
     }
   }
 
@@ -52,8 +52,24 @@ function createBoard() {
   return { mark, updateBoard, checkBoard, clearBoard };
 }
 
-function GameController(playerOne = "player one", playerTwo = "player two") {
+function GameController(playerOne = "Player One", playerTwo = "Player Two") {
   board = createBoard();
+
+  const gameboard = document.querySelector(".gameboard");
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    gameboard.appendChild(btn);
+  }
+
+  const header = document.querySelector("header");
+  const restart = document.createElement("button");
+  restart.innerHTML = "Restart";
+  restart.addEventListener('click', () => {
+    board.clearBoard();
+    board.updateBoard();
+  });
+
+  header.appendChild(restart);
 
   const players = [
     {
@@ -68,17 +84,16 @@ function GameController(playerOne = "player one", playerTwo = "player two") {
 
   let currentPlayer = players[0];
 
-  const switchTurn = () =>
-    (currentPlayer =
-      currentPlayer === players[0]
-        ? (currentPlayer = players[1])
-        : (currentPlayer = players[0]));
+  const switchTurn = () => {
+    (currentPlayer = currentPlayer === players[0] ? (currentPlayer = players[1]) : (currentPlayer = players[0]));
+  };
 
   const playRound = (index) => {
     if (board.mark(currentPlayer.mark, index) === true) {
         board.updateBoard();
       if (board.checkBoard(currentPlayer.mark)) {
-        console.log(`${currentPlayer.name} wins!`);
+        const footer = document.querySelector("footer");
+        footer.innerText = `${currentPlayer.name} wins!`;
         board.clearBoard();
       } else {
         switchTurn();
@@ -90,11 +105,17 @@ function GameController(playerOne = "player one", playerTwo = "player two") {
   return { playRound };
 }
 
-const game = GameController();
+const start = document.querySelector("#start");
+start.addEventListener('click', () => {
+    const form = document.querySelector("form");
+    const game = GameController(form.elements[0].value, form.elements[1].value);
 
-const buttons = document.querySelectorAll("button");
-  for (let i = 0; i < buttons.length; i++) {
-    buttons[i].addEventListener('click', () => {
-        game.playRound(i);
-    });
+    form.innerHTML = "";
+
+    const buttons = document.querySelectorAll("button");
+    for (let i = 1; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', () => {
+            game.playRound(i-1);
+        });
 }
+});
