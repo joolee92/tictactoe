@@ -12,8 +12,10 @@ function createBoard() {
   ];
 
   const mark = (name, index) => {
-    if (index > 9) return false;
     if (board[index] === "") {
+      const footer = document.querySelector("footer");
+      footer.innerText = "";
+
       board[index] = name;
       return true;
     }
